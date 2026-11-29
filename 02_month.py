@@ -47,9 +47,9 @@ df["budget_million"] = df["budget"] / 1000000
 # ================= 3 group by month =================
 
 # median revenue avoids skew from a few giant blockbusters
-median_revenue = df.groupby("month")["revenue_million"].median()
-average_budget = df.groupby("month")["budget_million"].mean()
-number_of_movies = df.groupby("month")["title"].count()
+median_revenue = df.groupby("month")["revenue_million"].median() # the middle revenue in each month
+average_budget = df.groupby("month")["budget_million"].mean() # the average budget in each month
+number_of_movies = df.groupby("month")["title"].count() #how many movie in each month
 
 print("\nMedian revenue (Million $):")
 print(median_revenue.round(1))
@@ -94,3 +94,9 @@ print(sorted_months.head(3).round(1))
 
 print("\nWorst 3 months:")
 print(sorted_months.tail(3).round(1))
+
+
+# Answer to the Question: yes, the release month affects revenue
+# Best: May ($175M), June ($159M), Nov ($141M). Worst: Sept ($47M), Jan ($61M), Oct ($67M).
+# but the best months also have the biggest budgets (Chart 3),
+# so part of it is that studios release their big movies in summer and the holidays
