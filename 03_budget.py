@@ -1,4 +1,4 @@
-# Owner: Person 2 (Yazan Alhoshan)
+# Owner: Yazan Alhoshan
 # Question (main): Does a higher budget necessarily mean a better movie?
 #
 # This file reads the cleaned data (made by 01_cleaning.py)
