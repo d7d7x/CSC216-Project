@@ -77,8 +77,8 @@ print(range_table)
 plt.figure(figsize=(10, 6))
 plt.bar(range_table.index.astype(str), range_table["good_percent"])
 plt.title("Chart 4: Percentage of good movies (rating 7+) by budget range")
-plt.xlabel("Budget Range (Million $)")
-plt.ylabel("Good Movies (%)")
+plt.xlabel("Budget range (Million $)")
+plt.ylabel("Good movies (%)")
 plt.tight_layout()
 plt.savefig(os.path.join(OUTPUT_FOLDER, "chart4_good_by_budget.png"))
 plt.show()
@@ -90,7 +90,7 @@ plt.figure(figsize=(10, 6))
 plt.scatter(budget_movies["budget_million"], budget_movies["vote_average"], alpha=0.4)
 plt.title("Chart 5: Budget vs. rating")
 plt.xlabel("Budget (Million $)")
-plt.ylabel("Average Rating (out of 10)")
+plt.ylabel("Average rating (out of 10)")
 plt.tight_layout()
 plt.savefig(os.path.join(OUTPUT_FOLDER, "chart5_budget_vs_rating.png"))
 plt.show()
@@ -116,3 +116,10 @@ good_movies = budget_movies[budget_movies["is_good"]]
 cheap_good = good_movies.nsmallest(5, "budget")[columns_to_show]
 print("\n5 cheapest good movies:")
 print(cheap_good.to_string(index=False))
+
+
+# Answer to the Question: no, a higher budget does not mean a better movie.
+# Under $10M has the highest share of good movies (46.5%), and the share drops
+# to about 18% for $60M-150M. The correlation between budget and rating is
+# almost zero (-0.087). Expensive weak movies (e.g. Superman Returns, $270M)
+# and cheap good movies (e.g. Rocky, $1M) show that budget alone does not decide quality.
