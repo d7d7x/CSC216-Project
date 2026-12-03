@@ -14,7 +14,7 @@ A data analysis of the TMDB 5000 movies dataset using pandas and matplotlib.
 |---|---|---|
 | `01_cleaning.py` | Person 1 | Data cleaning and overview (EDA), produces `data/movies_clean.csv` |
 | `02_month.py` | Person 1 | Release month question |
-| `03_budget.py` | Person 2 | Main budget question |
+| `03_budget.py` | Yazan Alhoshan | Main budget question |
 | `04_genre.py` | Person 3 | Genre question |
 | `main.py` | Person 3 | Runs the whole project in order |
 
