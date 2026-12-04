@@ -80,6 +80,6 @@ print(sorted_months.tail(3).round(1))
 
 
 # Answer to the Question: yes, the release month affects revenue
-# Best: May ($175M), June ($159M), Nov ($141M). Worst: Sept ($47M), Jan ($61M), Oct ($67M).
+# Best: June ($121M), May ($105M), Nov ($101M). Worst: Sept ($35M), Jan ($41M), Oct ($50M).
 # but the best months also have the biggest budgets (Chart 3),
 # so part of it is that studios release their big movies in summer and the holidays

@@ -119,7 +119,7 @@ print(cheap_good.to_string(index=False))
 
 
 # Answer to the Question: no, a higher budget does not mean a better movie.
-# Under $10M has the highest share of good movies (46.5%), and the share drops
-# to about 18% for $60M-150M. The correlation between budget and rating is
-# almost zero (-0.087). Expensive weak movies (e.g. Superman Returns, $270M)
+# Under $10M has the highest share of good movies (38.2%), and the share drops
+# to about 17% for $60M-150M. The correlation between budget and rating is
+# almost zero (-0.053). Expensive weak movies (e.g. Superman Returns, $270M)
 # and cheap good movies (e.g. Rocky, $1M) show that budget alone does not decide quality.
