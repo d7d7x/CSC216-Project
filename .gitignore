@@ -6,3 +6,13 @@ venv/
 .vscode/
 .ipynb_checkpoints/
 .DS_Store
+
+# keep only the code and data on GitHub (these stay on our PCs for the submission ZIP)
+outputs/*
+!outputs/.gitkeep
+docs/
+report.pdf
+README.md
+requirements.txt
+contribution_and_ai_log.md
+data/source_and_license.md
