@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Does Money Make a Good Movie? - CSC216 Project Report</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 18mm 18mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #222; }
+  h1 { font-size: 20pt; margin: 0 0 4px; }
+  h2 { font-size: 13.5pt; margin: 18px 0 6px; border-bottom: 1px solid #bbb; padding-bottom: 2px; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; }
+  p { margin: 5px 0; }
+  .sub { color: #555; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; font-size: 9.5pt; }
+  th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  td.n { text-align: right; }
+  figure { margin: 8px 0 10px; text-align: center; page-break-inside: avoid; }
+  figure img { width: 82%; }
+  figcaption { font-size: 9pt; color: #444; margin-top: 2px; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f3f3f3; padding: 0 2px; }
+  ul, ol { margin: 4px 0 6px 0; padding-left: 22px; }
+  li { margin: 2px 0; }
+  .keep { page-break-inside: avoid; }
+  h2, h3 { page-break-after: avoid; break-after: avoid; }
+  h2 + p, h3 + p, h3 + figure { page-break-before: avoid; break-before: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Does Money Make a Good Movie?</h1>
+<p class="sub">CSC216 Programming with Python &mdash; Course Project Report<br>
+Abdulrahman Aldawood (446102850) &middot; Yazeed Mubarak Aljaraisi (446103448) &middot; Yazan Mohammed Al Hoshan (445107489)</p>
+
+<h2>1. Decision and Questions</h2>
+<p>Many people believe that a big budget makes a good movie. This project checks that belief with real movie data, and studies movie success from two sides: <b>quality</b> (how audiences rate a movie) and <b>revenue</b> (how much it earns).</p>
+<p>The results are meant for <b>movie producers and investors</b>, who decide how much to spend on a movie, when to release it and which genre to choose.</p>
+<table>
+  <tr><th>Question</th><th>Why we chose it</th></tr>
+  <tr><td><b>Main:</b> Does a higher budget necessarily mean a better movie?</td><td>Budget is the biggest decision an investor makes.</td></tr>
+  <tr><td><b>Supporting 1:</b> Does a movie's release month affect its revenue?</td><td>The release date is a decision that costs nothing to change.</td></tr>
+  <tr><td><b>Supporting 2:</b> Which genre increases the chance that audiences like a movie?</td><td>The genre is chosen before any money is spent.</td></tr>
+</table>
+<p>Team definitions: a <b>good</b> movie has an average rating (<code>vote_average</code>) of 7 or more out of 10, a <b>weak</b> movie is below 6, and only movies with <b>50 or more votes</b> are used, so a rating from a handful of votes does not count.</p>
+
+<h2>2. Dataset</h2>
+<p>We used the <b>TMDB 5000 Movie Dataset</b> published by The Movie Database (TMDb) on Kaggle (<code>kaggle.com/datasets/tmdb/tmdb-movie-metadata</code>, accessed November 2026). Kaggle lists the license as "Other"; the data comes from the TMDb API under TMDb's terms of use, so we use it only for this course and credit TMDb. One row is one movie. The file has 4,806 rows and 20 columns and contains no personal information.</p>
+<table>
+  <tr><th>Attribute</th><th>Meaning</th><th>Unit</th></tr>
+  <tr><td><code>budget</code>, <code>revenue</code></td><td>Cost to make the movie; box-office income</td><td>US dollars</td></tr>
+  <tr><td><code>vote_average</code>, <code>vote_count</code></td><td>Average user rating; number of ratings</td><td>0&ndash;10; votes</td></tr>
+  <tr><td><code>runtime</code></td><td>Length of the movie</td><td>minutes</td></tr>
+  <tr><td><code>release_date</code></td><td>Release date (we use the month)</td><td>date</td></tr>
+  <tr><td><code>genres</code>, <code>status</code></td><td>Genre list (JSON text); Released / Rumored / Post Production</td><td>categorical</td></tr>
+</table>
+
+<h2>3. Processing and Program Design</h2>
+<h3>3.1 Checks and cleaning</h3>
+<p>The file uses <code>;</code> between columns and <code>latin-1</code> encoding. Almost every column was read as text because 3 broken rows have values shifted into the wrong columns. We converted the number columns with <code>pd.to_numeric(errors="coerce")</code>, so invalid values became missing, and the dates with <code>pd.to_datetime</code>. There were no duplicate rows or ids; the 7 repeated titles are different movies with the same name, so they were kept. All ratings were inside 0&ndash;10 and no value was negative.</p>
+<p>A budget, revenue or runtime of <b>0 means the value is unknown</b>, not that it was really zero, so we treated these zeros as missing and removed those rows instead of filling them with a number.</p>
+<table class="keep">
+  <tr><th>Step</th><th>Reason</th><th>Rows before</th><th>Rows after</th><th>Removed</th></tr>
+  <tr><td>Keep released movies</td><td>Rumored and unfinished movies have no results</td><td class="n">4,806</td><td class="n">4,792</td><td class="n">14</td></tr>
+  <tr><td>Remove duplicate ids</td><td>Each movie must appear once</td><td class="n">4,792</td><td class="n">4,792</td><td class="n">0</td></tr>
+  <tr><td>Drop missing and zero values</td><td>Broken rows; 0 = unknown budget, revenue or runtime</td><td class="n">4,792</td><td class="n">3,228</td><td class="n">1,564</td></tr>
+  <tr><td>Keep movies with 50+ votes</td><td>A rating from a few votes is not fair</td><td class="n">3,228</td><td class="n">2,961</td><td class="n">267</td></tr>
+</table>
+<p>We added derived attributes: <code>month</code>, <code>budget_million</code>, <code>revenue_million</code>, <code>is_good</code> and <code>is_weak</code>. Each question then applies its own filter without changing the clean file: a budget of $1M or more for the budget question (2,881 movies), a revenue of $1,000 or more for the month question (2,953 movies) and at least one genre for the genre question.</p>
+
+<h3>3.2 Program design</h3>
+<p>Reusable code is in the module <code>analysis_tasks.py</code>; the notebook <code>analysis.ipynb</code> calls it step by step, and <code>main.py</code> runs the same steps without Jupyter. Each team member also has a stand-alone script for their part (<code>01_cleaning.py</code> to <code>04_genre.py</code>). The main functions are <code>load_raw_data()</code>, <code>check_required_columns()</code>, <code>data_quality_report()</code>, <code>clean_data()</code>, <code>add_new_columns()</code> and <code>keep_rows()</code>. They give a clear message for a missing input file, missing required columns and an empty filtered result, and invalid numbers become missing values that are counted and removed.</p>
+<p>Data structures: a <b>list</b> holds the 17 genres in a fixed order for the genre loop and the cleaning log (one dictionary per step); a <b>dictionary</b> holds the shared chart style and maps each question to its result; a <b>set</b> holds the required columns, so <code>required - set(columns)</code> gives the missing ones directly.</p>
+<p><b>Classes.</b> <code>MovieAnalysis</code> is the base class. It stores the <code>title</code> and figure name and has the shared <code>run(data)</code> method, which checks the data, calls <code>compute()</code>, calls <code>plot()</code> and saves the figure. <code>BudgetAnalysis</code>, <code>MonthAnalysis</code> and <code>GenreAnalysis</code> inherit <code>__init__</code> and <code>run()</code> and each overrides <code>compute()</code> and <code>plot()</code> with a different analysis (budget ranges with <code>pd.cut</code>; a <code>groupby</code> on month; a loop over genres). A list holds one object of each class and a loop calls <code>analysis.run(movies)</code> on each. When <code>run()</code> calls <code>self.compute()</code>, Python uses the method of the object's own class: this is polymorphism.</p>
+
+<h3>3.3 NumPy</h3>
+<p>We built a 2D array of shape <b>(2881, 4)</b>: axis 0 is the movies and axis 1 is budget (million $), runtime, number of votes and rating. Two vectorized calculations give the column means and standard deviations (<code>axis=0</code>) and the z-scores <code>(value &minus; mean) / std</code>; the code stops if a column is constant or has missing values. <code>np.corrcoef</code> gives the correlation matrix (Figure 4). The matrix operation from our proposal is the least-squares solution <b>b = solve(X<sup>T</sup>X, X<sup>T</sup>y)</b>, where X (2881 &times; 4) is a column of ones plus standardized budget, runtime and votes, and y (2881) is the standardized rating; X<sup>T</sup>X is 4 &times; 4 and b has 4 values.</p>
+
+<h3>3.4 One design revision</h3>
+<p>The first version of the cleaning kept only movies with <b>200 or more votes</b>, while the team had agreed on <b>50</b>. When we reviewed the code against the work split we changed it to 50. This raised the clean data from 2,349 to 2,961 movies and brought back many smaller, less-known movies, which matters for the budget question. The numbers changed (for example, good movies under $10M went from 46.5% to 38.2%) but the conclusions stayed the same, which made us more confident in them. Making the agreed values named settings in one module (<code>MIN_VOTES = 50</code>) prevents the files from disagreeing again.</p>
+
+<h2>4. Key Results</h2>
+<h3>Finding 1 &mdash; A higher budget does not mean a better movie</h3>
+<figure><img src="../outputs/figures/fig2_good_by_budget.png" alt="Bar chart of the percentage of good movies by budget range"><figcaption>Figure 1. Share of good movies (rating 7+) in each budget range.</figcaption></figure>
+<table class="keep">
+  <tr><th>Budget range</th><th>Under 10M</th><th>10&ndash;30M</th><th>30&ndash;60M</th><th>60&ndash;100M</th><th>100&ndash;150M</th><th>150M+</th></tr>
+  <tr><td>Movies</td><td class="n">492</td><td class="n">912</td><td class="n">723</td><td class="n">436</td><td class="n">175</td><td class="n">143</td></tr>
+  <tr><td>Good (%)</td><td class="n">38.2</td><td class="n">24.5</td><td class="n">19.6</td><td class="n">17.2</td><td class="n">17.7</td><td class="n">30.1</td></tr>
+  <tr><td>Weak (%)</td><td class="n">18.7</td><td class="n">29.8</td><td class="n">35.8</td><td class="n">39.9</td><td class="n">33.1</td><td class="n">27.3</td></tr>
+</table>
+<p>Movies under $10M have the highest share of good movies (38.2%), and the share falls to about 17% between $60M and $150M, while the share of weak movies rises to 39.9%. Only the 150M+ group recovers (30.1%). The correlation between budget and rating is almost zero (&minus;0.053). There are clear counterexamples on both sides: <i>Superman Returns</i> cost $270M and is rated 5.4, while <i>Rocky</i> cost $1M and is rated 7.5.</p>
+
+<figure><img src="../outputs/figures/fig6_correlation_heatmap.png" alt="Correlation heatmap" style="width:62%"><figcaption>Figure 2. Correlation between budget, runtime, number of votes and rating.</figcaption></figure>
+<p>Runtime (0.42) and number of votes (0.40) have a moderate positive link with rating, but budget does not (&minus;0.05). In the matrix calculation the standardized coefficients are <b>&minus;0.40 for budget</b>, +0.38 for runtime and +0.50 for votes: among movies with the same runtime and number of votes, the more expensive ones tend to be rated <i>lower</i>. This is an association in this dataset, not proof that money lowers quality, and the number of votes is partly a result of a movie being liked.</p>
+
+<h3>Finding 2 &mdash; The release month is linked to revenue, together with budget</h3>
+<figure><img src="../outputs/figures/fig4_revenue_by_month.png" alt="Median revenue and average budget by month"><figcaption>Figure 3. Median revenue (top) and average budget (bottom) by release month.</figcaption></figure>
+<p>Median revenue is highest in <b>June ($121M), May ($105M) and November ($101M)</b> and lowest in <b>September ($35M), January ($41M) and October ($50M)</b>. December is close behind the top three ($100M). The bottom panel shows the same pattern in average budget (about $60M in May and June, $26M in September), so part of the difference comes from studios releasing their biggest movies in summer and the holidays, not from the month alone.</p>
+
+<h3>Finding 3 &mdash; Genre is linked to the chance of a good rating</h3>
+<figure><img src="../outputs/figures/fig5_good_by_genre.png" alt="Percentage of good movies by genre"><figcaption>Figure 4. Share of good movies by genre (genres with 50+ movies; Western was excluded with fewer than 50).</figcaption></figure>
+<p><b>War (51.4%), History (47.6%) and Drama (37.1%)</b> have the highest share of good movies, and <b>Action (16.6%), Comedy (15.4%) and Horror (10.2%)</b> the lowest. Over all clean movies, 24.8% are good. A movie can have several genres, so the percentages do not add up to 100%.</p>
+
+<h2>5. Recommendations</h2>
+<ol>
+  <li><b>Producers and investors</b> should not treat a bigger budget as a way to get a better-rated movie. Our data show no link between budget and rating, so the script, genre and runtime deserve as much attention as the size of the budget.</li>
+  <li><b>Distributors</b> planning a large release could consider May, June, November or December, which have the highest median revenue, while checking that the higher revenue is not only the result of the bigger budgets released in those months.</li>
+</ol>
+<p>These are priorities for further study, not proven strategies: the results describe past movies and do not show causes.</p>
+
+<h2>6. Limitations and Next Step</h2>
+<ul>
+  <li><b>Survivorship bias and missing data:</b> 1,564 movies with an unknown budget, revenue or runtime were removed, and the dataset mostly contains well-known movies, so small and unsuccessful movies are under-represented.</li>
+  <li><b>No inflation adjustment:</b> money from 1916 to 2016 is compared in the dollars of each year.</li>
+  <li><b>Ratings are opinions</b> of TMDB users and depend on who votes. Some budgets look unrealistic (80 clean movies have budgets under $1M and are excluded from the budget question).</li>
+  <li><b>Associations, not causes:</b> none of these results proves that budget, month or genre causes the outcome, and genre groups overlap.</li>
+</ul>
+<p><b>Next step:</b> adjust budget and revenue for inflation and add more recent movies (for example from the TMDB API), then repeat the comparison by release year.</p>
+
+<h2>7. Conclusion</h2>
+<p>Money does not make a good movie: low-budget movies were good more often than expensive ones, and budget has almost no link with rating. Money is linked to revenue, and the highest-earning months are also the months with the biggest budgets. The genre a team chooses is linked to the chance of a good rating more clearly than the budget is. For a producer, the budget decides how big a movie can be, but not how good it will be.</p>
+
+<h2>References</h2>
+<ol>
+  <li>The Movie Database (TMDb). <i>TMDB 5000 Movie Dataset</i>. Kaggle. https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata (accessed November 2026).</li>
+  <li>The pandas development team. <i>pandas documentation</i>. https://pandas.pydata.org/docs/</li>
+  <li>Harris, C. R. et al. (2020). Array programming with NumPy. <i>Nature</i>, 585, 357&ndash;362.</li>
+  <li>Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. <i>Computing in Science &amp; Engineering</i>, 9(3), 90&ndash;95.</li>
+  <li>Waskom, M. L. (2021). seaborn: statistical data visualization. <i>Journal of Open Source Software</i>, 6(60), 3021.</li>
+  <li>CSC216 Course Project brief, "From Data to Insight".</li>
+</ol>
+<p style="font-size:9pt;color:#555">AI tools were used in this project; see <code>contribution_and_ai_log.md</code>.</p>
+
+</body>
+</html>
