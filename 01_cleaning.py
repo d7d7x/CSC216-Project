@@ -32,7 +32,7 @@ print(df[["budget", "id", "popularity", "revenue", "runtime", "vote_average", "v
 # vote_average    5
 # vote_count      6
 # release_date    7
-# so yse, there is NaN and we need to deal with it
+# so yse there is NaN and we need to deal with it
 # i have to delete them (drop them)
 
 
@@ -71,7 +71,7 @@ cols_zero = ["budget", "revenue", "runtime"]
 df[cols_zero] = df[cols_zero].replace(0, np.nan)
 df = df.dropna(subset=cols + ["release_date"])
 
-# id and vote_count are whole numbers, so remove the .0 (19995.0 -> 19995)
+# id and vote_count are whole numbers so remove the decimal part (19995.0 -> 19995)
 df[["id", "vote_count"]] = df[["id", "vote_count"]].astype(int)
 
 
@@ -83,7 +83,7 @@ print(df["release_date"].min(), df["release_date"].max())
 
 # Keep movies with enough votes :
 
-# if a movie had 2 vote and both are 10/10 he will be the top 1, so it's unfair
+# if a movie had 2 vote and both are 10/10 he will be the top 1 so it's unfair
 df = df[df["vote_count"] >= 50]
 
 

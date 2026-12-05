@@ -1,7 +1,7 @@
 # Owner: Person 1 (Abdulrahman Aldawood)
 # Question: Does a movie's release month affect its revenue?
 
-# my thinking process: see each month revenue, then see the top why there are the top
+# my thinking process: see each month revenue then see the top why there are the top
 #see if they got anything my them the top instead the month
 
 import pandas as pd
@@ -17,7 +17,7 @@ print("Total movies loaded:", len(df))
 
 # filter and create columns :
 
-# keep movies with revenue of $1,000 or more
+# keep movies with revenue of $1000 or more
 df = df[df["revenue"] >= 1000]
 print("Movies with real revenue:", len(df))
 
@@ -79,7 +79,7 @@ print("\nWorst 3 months:")
 print(sorted_months.tail(3).round(1))
 
 
-# Answer to the Question: yes, the release month affects revenue
-# Best: June ($121M), May ($105M), Nov ($101M). Worst: Sept ($35M), Jan ($41M), Oct ($50M).
-# but the best months also have the biggest budgets (Chart 3),
+# Answer to the Question: yes the release month affects revenue
+# Best: June ($121M) May ($105M) Nov ($101M) and Worst: Sept ($35M) Jan ($41M) Oct ($50M)
+# but the best months also have the biggest budgets (Chart 3)
 # so part of it is that studios release their big movies in summer and the holidays

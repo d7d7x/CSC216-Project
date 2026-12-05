@@ -27,7 +27,7 @@ genre_list = ["Drama", "Comedy", "Action", "Horror", "Romance", "Thriller", "Cri
 
 rows = []
 for genre in genre_list:
-    # the genres column is text like [{"id": 18, "name": "Drama"}, ...]
+    # the genres column is text like [{"id": 18 "name": "Drama"} ]
     # the quotes make sure we match the whole genre name
     has_genre = df["genres"].str.contains('"' + genre + '"', regex=False)
     genre_movies = df[has_genre]
@@ -57,7 +57,7 @@ print(genre_table.to_string(index=False))
 # Chart 6: horizontal bar chart :
 
 fig, ax = plt.subplots(figsize=(10, 6))
-# barh draws the first row at the bottom, so reverse the order to put the highest on top
+# barh draws the first row at the bottom so reverse the order to put the highest on top
 ax.barh(genre_table["genre"][::-1], genre_table["good_percent"][::-1], color="steelblue")
 ax.set(title="Chart 6: Percentage of good movies (rating 7+) by genre",
        xlabel="Good movies (%)",
@@ -75,4 +75,4 @@ print(genre_table.head(3)[["genre", "good_percent"]].to_string(index=False))
 print("\nBottom 3 genres:")
 print(genre_table.tail(3)[["genre", "good_percent"]].to_string(index=False))
 
-# note: a movie can have several genres, so the percentages do not add up to 100%
+# note: a movie can have several genres so the percentages do not add up to 100%

@@ -2,7 +2,7 @@
 # Question (main): Does a higher budget necessarily mean a better movie?
 #
 # This file reads the cleaned data (made by 01_cleaning.py)
-# and runs on its own. It does NOT change movies_clean.csv.
+# and runs on its own and does NOT change movies_clean.csv
 
 import os
 import pandas as pd
@@ -33,7 +33,7 @@ removed_count = len(movies) - len(budget_movies)
 print("Movies removed (budget below $1M):", removed_count)
 print("Movies used in this question:", len(budget_movies))
 
-# Budget in millions, so numbers are easy to read in tables and charts
+# Budget in millions so numbers are easy to read in tables and charts
 budget_movies["budget_million"] = budget_movies["budget"] / 1_000_000
 
 # Mark each movie as good or weak (True / False)
@@ -42,8 +42,8 @@ budget_movies["is_weak"] = budget_movies["vote_average"] < WEAK_RATING
 
 # ---------------------------------------------------------
 # Step 3: Split budgets into ranges with pd.cut
-# right=False means each range includes its left edge,
-# for example a $10M movie goes into "10-30M", not "Under 10M"
+# right=False means each range includes its left edge
+# for example a $10M movie goes into "10-30M" not "Under 10M"
 # ---------------------------------------------------------
 range_edges = [1, 10, 30, 60, 100, 150, float("inf")]
 range_names = ["Under 10M", "10-30M", "30-60M", "60-100M", "100-150M", "150M+"]
@@ -56,8 +56,8 @@ budget_movies["budget_range"] = pd.cut(
 )
 
 # ---------------------------------------------------------
-# Step 4: For each range -> number of movies, % good, % weak
-# The mean of a True/False column is the share of True values,
+# Step 4: For each range -> number of movies % good % weak
+# The mean of a True/False column is the share of True values
 # so multiplying by 100 gives a percentage
 # ---------------------------------------------------------
 range_table = budget_movies.groupby("budget_range", observed=False).agg(
@@ -84,7 +84,7 @@ plt.savefig(os.path.join(OUTPUT_FOLDER, "chart4_good_by_budget.png"))
 plt.show()
 
 # ---------------------------------------------------------
-# Step 6: Chart 5 - budget vs. rating (scatter plot)
+# Step 6: Chart 5 - budget vs rating (scatter plot)
 # ---------------------------------------------------------
 plt.figure(figsize=(10, 6))
 plt.scatter(budget_movies["budget_million"], budget_movies["vote_average"], alpha=0.4)
@@ -97,7 +97,7 @@ plt.show()
 
 # ---------------------------------------------------------
 # Step 7: Correlation between budget and rating
-# Close to +1 -> strong positive link, close to 0 -> no link
+# Close to +1 -> strong positive link close to 0 -> no link
 # ---------------------------------------------------------
 correlation = budget_movies["budget"].corr(budget_movies["vote_average"])
 print("\nCorrelation between budget and rating:", round(correlation, 3))
@@ -118,8 +118,8 @@ print("\n5 cheapest good movies:")
 print(cheap_good.to_string(index=False))
 
 
-# Answer to the Question: no, a higher budget does not mean a better movie.
-# Under $10M has the highest share of good movies (38.2%), and the share drops
-# to about 17% for $60M-150M. The correlation between budget and rating is
-# almost zero (-0.053). Expensive weak movies (e.g. Superman Returns, $270M)
-# and cheap good movies (e.g. Rocky, $1M) show that budget alone does not decide quality.
+# Answer to the Question: no a higher budget does not mean a better movie
+# Under $10M has the highest share of good movies (38.2%) and the share drops
+# to about 17% for $60M-150M The correlation between budget and rating is
+# almost zero (-0.053) and expensive weak movies (for example Superman Returns $270M)
+# and cheap good movies (for example Rocky $1M) show that budget alone does not decide quality

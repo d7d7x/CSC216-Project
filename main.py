@@ -1,10 +1,10 @@
 # Owner: Person 3
-# main.py: the code of the whole project in one module.
-# The notebook (analysis.ipynb) imports this file and calls its functions and classes.
-# Running "python main.py" runs every step in order.
+# main.py: the code of the whole project in one module
+# The notebook (analysis.ipynb) imports this file and calls its functions and classes
+# Running "python main.py" runs every step in order
 #
 # The steps follow our team files:
-#   01_cleaning.py -> load_raw_data(), clean_data()
+#   01_cleaning.py -> load_raw_data() clean_data()
 #   02_month.py    -> MonthAnalysis
 #   03_budget.py   -> BudgetAnalysis
 #   04_genre.py    -> GenreAnalysis
@@ -27,7 +27,7 @@ GOOD_RATING = 7          # "good" movie: vote_average of 7 or higher
 WEAK_RATING = 6          # "weak" movie: vote_average below 6
 MIN_VOTES = 50           # only movies with 50 or more votes
 MIN_BUDGET = 1_000_000   # valid budget: $1 million or more
-MIN_REVENUE = 1_000      # valid revenue: $1,000 or more
+MIN_REVENUE = 1_000      # valid revenue: $1000 or more
 MIN_GENRE_MOVIES = 50    # a genre needs 50 movies to be compared
 
 # columns the program needs; a set makes the "is anything missing?" check easy
@@ -52,8 +52,8 @@ CHART_STYLE = {"size": (10, 6), "main_color": "steelblue", "second_color": "dark
 # 1) loading and checking :
 
 def load_raw_data(path=RAW_FILE):
-    """Read the raw TMDB file and return it as a DataFrame.
-    The file uses ';' between columns and latin-1 encoding."""
+    """Read the raw TMDB file and return it as a DataFrame
+    The file uses ';' between columns and latin-1 encoding"""
     if not os.path.exists(path):
         raise FileNotFoundError(f"The data file '{path}' was not found. "
                                 "Put tmdb_5000_movies.csv inside the data folder.")
@@ -63,8 +63,8 @@ def load_raw_data(path=RAW_FILE):
 
 
 def check_required_columns(data, required=REQUIRED_COLUMNS):
-    """Stop with a clear message if a column the program needs is missing.
-    Returns the set of missing columns (empty when everything is there)."""
+    """Stop with a clear message if a column the program needs is missing
+    Returns the set of missing columns (empty when everything is there)"""
     missing = set(required) - set(data.columns)
     if missing:
         raise ValueError(f"These required columns are missing: {sorted(missing)}")
@@ -72,8 +72,8 @@ def check_required_columns(data, required=REQUIRED_COLUMNS):
 
 
 def data_quality_report(data):
-    """Return one table with the type, missing values and number of
-    invalid (non-numeric) values of each needed column."""
+    """Return one table with the type missing values and number of
+    invalid (non-numeric) values of each needed column"""
     rows = []
     for column in sorted(REQUIRED_COLUMNS):
         row = {"column": column,
@@ -90,10 +90,10 @@ def data_quality_report(data):
 # 2) cleaning (the same steps as 01_cleaning.py) :
 
 def clean_data(raw):
-    """Clean the raw data. Returns the clean DataFrame and a log table that
-    shows how many rows each step removed and why."""
+    """Clean the raw data and return the clean DataFrame and a log table that
+    shows how many rows each step removed and why"""
     data = raw.copy()
-    log = []   # a list of dictionaries, one per step
+    log = []   # a list of dictionaries one per step
 
     def add_step(step, reason, before):
         log.append({"step": step, "reason": reason, "rows_before": before,
@@ -111,7 +111,7 @@ def clean_data(raw):
     data = data.drop_duplicates(subset=["id"])
     add_step("remove duplicate ids", "each movie id must appear once", before)
 
-    # 0 budget, revenue or runtime means the value is missing, not really zero
+    # 0 budget revenue or runtime means the value is missing not really zero
     before = len(data)
     zero_columns = ["budget", "revenue", "runtime"]
     data[zero_columns] = data[zero_columns].replace(0, np.nan)
@@ -128,7 +128,7 @@ def clean_data(raw):
 
 
 def add_new_columns(data):
-    """Add the derived columns used by the questions and return a new DataFrame."""
+    """Add the derived columns used by the questions and return a new DataFrame"""
     data = data.copy()
     data["release_date"] = pd.to_datetime(data["release_date"])
     data["month"] = data["release_date"].dt.month
@@ -140,14 +140,14 @@ def add_new_columns(data):
 
 
 def save_clean_data(data, path=CLEAN_FILE):
-    """Save the clean data as CSV and return the path."""
+    """Save the clean data as CSV and return the path"""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     data.to_csv(path, index=False)
     return path
 
 
 def keep_rows(data, mask, description):
-    """Filter the data and stop with a clear message if nothing is left."""
+    """Filter the data and stop with a clear message if nothing is left"""
     result = data[mask]
     if result.empty:
         raise ValueError(f"No movies left after the filter: {description}")
@@ -155,7 +155,7 @@ def keep_rows(data, mask, description):
 
 
 def save_figure(fig, file_name):
-    """Save a chart inside outputs/figures and return its path."""
+    """Save a chart inside outputs/figures and return its path"""
     os.makedirs(FIGURE_FOLDER, exist_ok=True)
     path = os.path.join(FIGURE_FOLDER, file_name)
     fig.savefig(path, dpi=120)
@@ -165,8 +165,8 @@ def save_figure(fig, file_name):
 # 3) classes: one base class and one child class per question :
 
 class MovieAnalysis:
-    """Base class. It holds what every question shares: a title, the
-    run() method, and the result of the last run."""
+    """Base class that holds what every question shares: a title the
+    run() method and the result of the last run"""
 
     def __init__(self, title, figure_name):
         self.title = title
@@ -174,9 +174,9 @@ class MovieAnalysis:
         self.result = None
 
     def run(self, data):
-        """The same steps for every question: compute the result, then draw it.
+        """The same steps for every question: compute the result then draw it
         Python looks at the object's class to choose which compute() and
-        plot() to call (polymorphism)."""
+        plot() to call (polymorphism)"""
         if data.empty:
             raise ValueError(f"{self.title}: the data is empty")
         self.result = self.compute(data)
@@ -217,7 +217,7 @@ class BudgetAnalysis(MovieAnalysis):
         return fig
 
     def counterexamples(self, count=5):
-        """The most expensive weak movies and the cheapest good movies."""
+        """The most expensive weak movies and the cheapest good movies"""
         columns = ["title", "budget_million", "vote_average"]
         expensive_weak = self.movies[self.movies["is_weak"]].nlargest(count, "budget")[columns]
         cheap_good = self.movies[self.movies["is_good"]].nsmallest(count, "budget")[columns]
@@ -281,7 +281,7 @@ class GenreAnalysis(MovieAnalysis):
 # 4) charts that are not part of one question :
 
 def plot_rating_distribution(data):
-    """Histogram of the ratings (a numerical distribution), made with seaborn."""
+    """Histogram of the ratings (a numerical distribution) made with seaborn"""
     fig, ax = plt.subplots(figsize=CHART_STYLE["size"])
     sns.histplot(data["vote_average"], bins=30, color=CHART_STYLE["main_color"], ax=ax)
     ax.axvline(GOOD_RATING, color=CHART_STYLE["second_color"], linestyle="--", label="Good line (7)")
@@ -294,7 +294,7 @@ def plot_rating_distribution(data):
 
 
 def plot_budget_vs_rating(movies):
-    """Scatter plot of budget against rating, made with seaborn."""
+    """Scatter plot of budget against rating made with seaborn"""
     fig, ax = plt.subplots(figsize=CHART_STYLE["size"])
     sns.scatterplot(x=movies["budget_million"], y=movies["vote_average"], alpha=0.4,
                     color=CHART_STYLE["main_color"], ax=ax)
@@ -304,13 +304,13 @@ def plot_budget_vs_rating(movies):
     return fig
 
 
-# 5) NumPy: 2D array, vectorized calculations and a matrix operation :
+# 5) NumPy: 2D array vectorized calculations and a matrix operation :
 
 MATRIX_COLUMNS = ["budget_million", "runtime", "vote_count", "vote_average"]
 
 
 def make_numeric_array(movies, columns=MATRIX_COLUMNS):
-    """Return a 2D NumPy array: one row per movie, one column per attribute."""
+    """Return a 2D NumPy array: one row per movie one column per attribute"""
     array = movies[columns].to_numpy(dtype=float)
     if np.isnan(array).any():
         raise ValueError("The array has missing values; clean the data first")
@@ -318,14 +318,14 @@ def make_numeric_array(movies, columns=MATRIX_COLUMNS):
 
 
 def column_summary(array, columns=MATRIX_COLUMNS):
-    """Vectorized mean and standard deviation of every column (axis=0)."""
+    """Vectorized mean and standard deviation of every column (axis=0)"""
     return pd.DataFrame({"mean": array.mean(axis=0), "std": array.std(axis=0)},
                         index=columns).round(2)
 
 
 def standardize(array):
-    """Vectorized z-scores: (value - column mean) / column std.
-    A column with std 0 (constant) would divide by zero, so it is rejected."""
+    """Vectorized z-scores: (value - column mean) / column std
+    A column with std 0 (constant) would divide by zero so it is rejected"""
     std = array.std(axis=0)
     if (std == 0).any():
         raise ValueError("A column is constant, so it cannot be standardized")
@@ -333,17 +333,17 @@ def standardize(array):
 
 
 def correlation_matrix(array, columns=MATRIX_COLUMNS):
-    """Correlation between every pair of columns (np.corrcoef)."""
+    """Correlation between every pair of columns (np.corrcoef)"""
     if (array.std(axis=0) == 0).any():
         raise ValueError("A column is constant, so its correlation is not defined")
     return pd.DataFrame(np.corrcoef(array, rowvar=False), index=columns, columns=columns).round(3)
 
 
 def rating_coefficients(z):
-    """Matrix operation from the proposal: b = solve(X.T @ X, X.T @ y).
+    """Matrix operation from the proposal: b = solve(X.T @ X X.T @ y)
     z is the standardized array; the last column (rating) is y and the other
-    columns plus a column of ones (the intercept) form X.
-    Returns X, y and b."""
+    columns plus a column of ones (the intercept) form X
+    Returns X y and b"""
     y = z[:, -1]
     X = np.column_stack([np.ones(len(z)), z[:, :-1]])
     b = np.linalg.solve(X.T @ X, X.T @ y)
@@ -351,7 +351,7 @@ def rating_coefficients(z):
 
 
 def plot_correlation_heatmap(corr):
-    """Heatmap of the correlation matrix, made with seaborn."""
+    """Heatmap of the correlation matrix made with seaborn"""
     fig, ax = plt.subplots(figsize=(8, 6))
     sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm", vmin=-1, vmax=1, ax=ax)
     ax.set_title("Correlation between budget, runtime, votes and rating")
@@ -363,7 +363,7 @@ def plot_correlation_heatmap(corr):
 # 6) one file with all the results :
 
 def build_summary(budget_table, month_table, genre_table, coefficients):
-    """Join the result tables into one long table: question, group, measure, value."""
+    """Join the result tables into one long table: question group measure value"""
     parts = []
     for question, table in [("budget", budget_table), ("month", month_table), ("genre", genre_table)]:
         long_table = table.reset_index().melt(id_vars=table.index.name or "index",
@@ -379,7 +379,7 @@ def build_summary(budget_table, month_table, genre_table, coefficients):
     return summary
 
 
-# run everything in order (only when we run "python main.py", not when the notebook imports it) :
+# run everything in order (only when we run "python main.py" not when the notebook imports it) :
 
 if __name__ == "__main__":
     plt.switch_backend("Agg")   # save the charts to files without opening windows
